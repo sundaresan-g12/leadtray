@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Installer {
 
-	const DB_VERSION = '1';
+	const DB_VERSION = '2';
 	const DB_OPTION  = 'leadtray_db_version';
 
 	/**
@@ -69,10 +69,13 @@ final class Installer {
   data longtext NOT NULL,
   page_url varchar(500) NOT NULL DEFAULT '',
   email_status varchar(20) NOT NULL DEFAULT 'pending',
+  sheet_status varchar(20) NOT NULL DEFAULT '',
+  sheet_tries int(10) unsigned NOT NULL DEFAULT 0,
   created_at datetime NOT NULL,
   PRIMARY KEY  (id),
   KEY form_created (form_id,created_at),
-  KEY email (email)
+  KEY email (email),
+  KEY sheet_status (sheet_status)
 ) {$charset};"
 		);
 

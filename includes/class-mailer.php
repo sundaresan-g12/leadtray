@@ -38,8 +38,10 @@ final class Mailer {
 			/* translators: %s: page address. */
 			$lines[] = sprintf( __( 'Sent from: %s', 'leadtray' ), $lead['page_url'] );
 		}
-		/* translators: %s: link to the lead in wp-admin. */
-		$lines[] = sprintf( __( 'View this lead: %s', 'leadtray' ), admin_url( 'admin.php?page=leadtray&lead=' . $lead['id'] ) );
+		// With "Google Sheet only" the lead soon leaves the website.
+		$link = 'sheet' === Sheets::mode() ? Sheets::link() : admin_url( 'admin.php?page=leadtray&lead=' . $lead['id'] );
+		/* translators: %s: link to the lead. */
+		$lines[] = sprintf( __( 'View this lead: %s', 'leadtray' ), $link );
 
 		$headers = is_email( $lead['email'] ) ? array( 'Reply-To: ' . $lead['email'] ) : array();
 

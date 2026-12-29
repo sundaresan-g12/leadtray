@@ -14,6 +14,11 @@ defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
  */
 function leadtray_uninstall_site() {
 	global $wpdb;
+	// Access to a Google account never stays behind.
+	delete_option( 'leadtray_google' );
+	delete_transient( 'leadtray_google_token' );
+	wp_clear_scheduled_hook( 'leadtray_sync_sheet' );
+
 	$settings = get_option( 'leadtray_settings' );
 	if ( ! is_array( $settings ) || empty( $settings['delete_data'] ) ) {
 		return;
@@ -23,6 +28,8 @@ function leadtray_uninstall_site() {
 	}
 	delete_option( 'leadtray_settings' );
 	delete_option( 'leadtray_db_version' );
+	delete_option( 'leadtray_sheet_error' );
+	delete_option( 'leadtray_sheet_tabs' );
 }
 
 if ( is_multisite() ) {

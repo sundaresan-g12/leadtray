@@ -5,7 +5,7 @@ Requires PHP: 7.4
 Stable tag: 1.0.0
 License: GPL-2.0-or-later
 
-Build forms, place them with a shortcode and keep every lead in your own database.
+Build forms, place them with a shortcode and save every lead on your website, in a Google Sheet or both.
 
 == How to use it ==
 
@@ -14,6 +14,8 @@ Build forms, place them with a shortcode and keep every lead in your own databas
 3. LeadTray > Settings: enter the address that receives new leads.
 4. Optional: a dropdown can open a page after sending. In the field, write one line per option: Option => /page/
 5. Leads appear in LeadTray > Leads.
+
+6. Optional: LeadTray > Settings > Where leads are saved: add new leads to a Google Sheet. The steps are on that screen.
 
 In a theme template: <?php echo do_shortcode( '[leadtray form="contact"]' ); ?>
 
@@ -25,7 +27,9 @@ Three tables, with the site's table prefix:
 * leadtray_leads: each lead with its labels and types, so it stays readable after a form changes.
 * leadtray_rate_limits: attempts per visitor. IP addresses are stored only as keyed hashes.
 
-Leads are readable only on the admin pages, by users who can manage options. Deleting the plugin keeps the data unless "Also delete all forms, leads and settings" is ticked in the settings.
+With a Google Sheet, new leads are sent to Google in the background with a Google service account. WP-Cron must work: the website calls itself, or a server task calls wp-cron.php. A lead that cannot be sent waits in the database and is tried again. Its key is stored encrypted and is removed when the plugin is deleted.
+
+Leads are readable only on the admin pages, by users who can manage options. Deleting the plugin keeps the data unless "Delete everything" is chosen in the settings.
 
 == For developers ==
 

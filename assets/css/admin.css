@@ -100,6 +100,8 @@
 .leadtray-alert { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 24px; padding: 14px 16px; border: 1px solid #efcf9a; border-radius: 8px; background: #fef8ee; }
 .leadtray-alert .leadtray-icon { width: 20px; height: 20px; color: #7a4300; }
 .leadtray-alert p { margin: 0; font-size: 14px; }
+.leadtray-alert--info { border-color: #c5dccb; background: #f3f9f4; }
+.leadtray-alert--info .leadtray-icon { color: #1f5f33; }
 
 /* One lead. */
 .leadtray-back { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; margin-bottom: 12px; font-size: 14px; text-decoration: none; }
@@ -179,7 +181,20 @@
 .leadtray-message--ok strong,
 .leadtray-message--ok .leadtray-icon { color: #1f5f33; }
 .leadtray-message--ok .leadtray-icon + .leadtray-icon,
-#leadtray-test-result .leadtray-message:not(.leadtray-message--ok) .leadtray-icon:first-child { display: none; }
+.leadtray-result .leadtray-message:not(.leadtray-message--ok) .leadtray-icon:first-child { display: none; }
+.leadtray-storage fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.leadtray-storage:not(.leadtray-storage--connected, :has([value="both"]:checked, [value="sheet"]:checked)) .leadtray-google { display: none; }
+.leadtray-google { margin-top: 24px; padding-top: 24px; border-top: 1px solid #dcdcde; }
+.leadtray-google h3 { margin: 0 0 12px; font-size: 15px; font-weight: 600; }
+.leadtray-google summary { color: var(--leadtray-accent-dark); font-weight: 500; cursor: pointer; }
+.leadtray-google ol { margin: 12px 0 0 20px; color: #50575e; font-size: 14px; }
+.leadtray-google li { margin-bottom: 8px; }
+.leadtray-google__field { margin-top: 20px; }
+.leadtray-google__field::after { content: ""; display: block; clear: both; }
+.leadtray-google code { flex: 0 1 auto; min-width: 0; padding: 8px 10px; border-radius: 4px; background: #f0f0f1; font-size: 13px; overflow-wrap: anywhere; }
+.leadtray-settings__line textarea { flex: 1 1 100%; min-width: 0; margin: 0; padding: 8px 12px; font-family: Consolas, Monaco, monospace; font-size: 13px; }
+.leadtray-settings__line input[type="url"] { flex: 1 1 240px; min-width: 0; }
+.leadtray-settings__line input[type="file"] { max-width: 100%; min-height: 0; padding: 0; }
 .leadtray-settings__save { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
 .leadtray-settings__save span { color: #50575e; }
 @media (min-width: 1100px) {

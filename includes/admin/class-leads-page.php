@@ -8,7 +8,9 @@
 namespace LeadTray\Admin;
 
 use LeadTray\Forms;
+use LeadTray\Google_Account;
 use LeadTray\Leads;
+use LeadTray\Sheets;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -120,6 +122,26 @@ final class Leads_Page {
 			<?php
 		endif;
 
+		$mode    = Sheets::mode();
+		$waiting = 'site' === $mode ? 0 : Leads::count_waiting();
+		$error   = (string) get_option( Sheets::ERROR_OPTION, '' );
+		if ( $waiting && '' !== $error ) :
+			?>
+			<div class="leadtray-alert">
+				<?php Admin::icon( 'warning' ); ?>
+				<?php /* translators: %s: number of leads. */ ?>
+				<p><strong><?php echo esc_html( sprintf( _n( '%s lead is not in your Google Sheet yet.', '%s leads are not in your Google Sheet yet.', $waiting, 'leadtray' ), number_format_i18n( $waiting ) ) ); ?></strong> <?php echo esc_html( Google_Account::message( $error ) ); ?> <?php self::settings_link(); ?></p>
+			</div>
+			<?php
+		elseif ( 'sheet' === $mode ) :
+			?>
+			<div class="leadtray-alert leadtray-alert--info">
+				<?php Admin::icon( 'check' ); ?>
+				<p><strong><?php esc_html_e( 'New leads go to your Google Sheet only.', 'leadtray' ); ?></strong> <a href="<?php echo esc_url( Sheets::link() ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Open the sheet', 'leadtray' ); ?></a></p>
+			</div>
+			<?php
+		endif;
+
 		if ( ! $leads ) {
 			if ( $all ) {
 				echo '<div class="leadtray-toolbar">';
@@ -129,8 +151,8 @@ final class Leads_Page {
 			?>
 			<div class="leadtray-empty">
 				<span class="leadtray-empty__mark"><?php Admin::icon( 'tray' ); ?></span>
-				<h2><?php esc_html_e( 'No leads yet', 'leadtray' ); ?></h2>
-				<p><?php esc_html_e( 'They appear here as soon as someone sends a form. Put a form on a page to start.', 'leadtray' ); ?></p>
+				<h2><?php 'sheet' === $mode ? esc_html_e( 'No leads here', 'leadtray' ) : esc_html_e( 'No leads yet', 'leadtray' ); ?></h2>
+				<p><?php 'sheet' === $mode ? esc_html_e( 'Only leads that still wait for your Google Sheet appear here.', 'leadtray' ) : esc_html_e( 'They appear here as soon as someone sends a form. Put a form on a page to start.', 'leadtray' ); ?></p>
 				<a class="leadtray-btn leadtray-btn--primary" href="<?php echo esc_url( Admin::url( 'leadtray-forms' ) ); ?>"><?php esc_html_e( 'Go to forms', 'leadtray' ); ?></a>
 			</div>
 			<?php
@@ -365,6 +387,18 @@ final class Leads_Page {
 							<?php endif; ?>
 						</dd>
 					</div>
+					<?php if ( '' !== $lead['sheet_status'] ) : ?>
+						<div>
+							<dt><?php esc_html_e( 'Google Sheet', 'leadtray' ); ?></dt>
+							<dd>
+								<?php if ( Sheets::SENT === $lead['sheet_status'] ) : ?>
+									<span class="leadtray-status leadtray-status--sent"><?php Admin::icon( 'check' ); ?><span><?php esc_html_e( 'Added', 'leadtray' ); ?></span></span>
+								<?php else : ?>
+									<span class="leadtray-status"><span><?php esc_html_e( 'Waiting', 'leadtray' ); ?></span></span>
+								<?php endif; ?>
+							</dd>
+						</div>
+					<?php endif; ?>
 				</dl>
 			</section>
 		</div>

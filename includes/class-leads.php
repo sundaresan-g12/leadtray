@@ -73,6 +73,56 @@ final class Leads {
 	}
 
 	/**
+	 * Records whether leads wait for the Google Sheet or are in it.
+	 *
+	 * @param int[]  $ids    Lead IDs.
+	 * @param string $status Status, see Sheets.
+	 * @return void
+	 */
+	public static function set_sheet_status( array $ids, $status ) {
+		global $wpdb;
+		foreach ( $ids as $id ) {
+			$wpdb->update( self::table(), array( 'sheet_status' => $status ), array( 'id' => $id ), '%s', '%d' );
+		}
+	}
+
+	/**
+	 * Counts a try to send leads to the Google Sheet.
+	 *
+	 * @param int[] $ids Lead IDs.
+	 * @return void
+	 */
+	public static function add_sheet_try( array $ids ) {
+		global $wpdb;
+		foreach ( $ids as $id ) {
+			$wpdb->query( $wpdb->prepare( 'UPDATE %i SET sheet_tries = sheet_tries + 1 WHERE id = %d', self::table(), $id ) );
+		}
+	}
+
+	/**
+	 * Leads that wait for the Google Sheet: fewest tries first, so a form with
+	 * a problem does not hold up the others, then oldest first.
+	 *
+	 * @param int $limit Number of leads.
+	 * @return array[]
+	 */
+	public static function waiting( $limit ) {
+		global $wpdb;
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE sheet_status IN (%s, %s) ORDER BY sheet_tries, id LIMIT %d', self::table(), Sheets::COPY, Sheets::MOVE, $limit ), ARRAY_A );
+		return array_map( array( self::class, 'hydrate' ), $rows ? $rows : array() );
+	}
+
+	/**
+	 * Number of leads that wait for the Google Sheet.
+	 *
+	 * @return int
+	 */
+	public static function count_waiting() {
+		global $wpdb;
+		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE sheet_status IN (%s, %s)', self::table(), Sheets::COPY, Sheets::MOVE ) );
+	}
+
+	/**
 	 * One lead.
 	 *
 	 * @param int $id Lead ID.
@@ -144,10 +194,11 @@ final class Leads {
 	 * @return array
 	 */
 	private static function hydrate( array $row ) {
-		$answers        = json_decode( $row['data'], true );
-		$row['id']      = (int) $row['id'];
-		$row['form_id'] = (int) $row['form_id'];
-		$row['answers'] = is_array( $answers ) ? $answers : array();
+		$answers            = json_decode( $row['data'], true );
+		$row['id']          = (int) $row['id'];
+		$row['form_id']     = (int) $row['form_id'];
+		$row['sheet_tries'] = (int) $row['sheet_tries'];
+		$row['answers']     = is_array( $answers ) ? $answers : array();
 		unset( $row['data'] );
 		return $row;
 	}

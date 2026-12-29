@@ -7,6 +7,7 @@
 
 namespace LeadTray\Admin;
 
+use LeadTray\Google_Account;
 use LeadTray\Settings;
 use function LeadTray\asset_version;
 
@@ -28,6 +29,7 @@ final class Admin {
 		add_action( 'admin_menu', array( self::class, 'menu' ) );
 		add_action( 'admin_init', array( self::class, 'settings' ) );
 		add_action( 'wp_ajax_' . Settings_Page::TEST_ACTION, array( Settings_Page::class, 'send_test' ) );
+		add_action( 'wp_ajax_' . Settings_Page::CHECK_ACTION, array( Settings_Page::class, 'check_sheet' ) );
 	}
 
 	/**
@@ -43,6 +45,7 @@ final class Admin {
 
 		add_action( 'load-' . $leads, array( Leads_Page::class, 'handle' ) );
 		add_action( 'load-' . $forms, array( Forms_Page::class, 'handle' ) );
+		add_action( 'load-' . $settings, array( Settings_Page::class, 'handle' ) );
 
 		add_action(
 			'admin_enqueue_scripts',
@@ -51,8 +54,9 @@ final class Admin {
 					return;
 				}
 				wp_enqueue_style( 'leadtray-admin', LEADTRAY_URL . 'assets/css/admin.css', array(), asset_version( 'assets/css/admin.css' ) );
-				$script = $hook === $settings ? 'admin-settings' : 'admin-forms';
-				wp_enqueue_script( 'leadtray-' . $script, LEADTRAY_URL . "assets/js/$script.js", array(), asset_version( "assets/js/$script.js" ), true );
+				foreach ( $hook === $settings ? array( 'admin-forms', 'admin-settings' ) : array( 'admin-forms' ) as $script ) {
+					wp_enqueue_script( 'leadtray-' . $script, LEADTRAY_URL . "assets/js/$script.js", array(), asset_version( "assets/js/$script.js" ), true );
+				}
 			}
 		);
 	}
@@ -63,6 +67,16 @@ final class Admin {
 	 * @return void
 	 */
 	public static function settings() {
+		// Saved before the settings, which depend on the connected account.
+		register_setting(
+			'leadtray',
+			Google_Account::OPTION,
+			array(
+				'type'              => 'object',
+				'sanitize_callback' => array( Google_Account::class, 'sanitize' ),
+				'show_in_rest'      => false,
+			)
+		);
 		register_setting(
 			'leadtray',
 			Settings::OPTION,
