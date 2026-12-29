@@ -1,4 +1,4 @@
-/* LeadTray: form editor and shortcode copy buttons. */
+/* LeadTray: copy buttons, delete confirmation, lead selection and form editor. */
 (function () {
 	'use strict';
 
@@ -6,10 +6,16 @@
 		var button = event.target.closest('[data-leadtray-copy]');
 		if (!button) { return; }
 		var code = button.previousElementSibling;
-		var label = button.textContent;
+		var target = button.querySelector('span') || button;
 		var done = function () {
-			button.textContent = label + ' ✓';
-			setTimeout(function () { button.textContent = label; }, 1500);
+			if (button.dataset.leadtrayBusy) { return; }
+			var label = target.textContent;
+			button.dataset.leadtrayBusy = '1';
+			target.textContent = button.dataset.leadtrayCopied || label + ' ✓';
+			setTimeout(function () {
+				target.textContent = label;
+				delete button.dataset.leadtrayBusy;
+			}, 1500);
 		};
 		/* Without HTTPS browsers offer no clipboard: select the text instead. */
 		var select = function () {
@@ -22,6 +28,68 @@
 			select();
 		}
 	});
+
+	/* The delete links and button work on their own; the dialog asks first. */
+	var dialog = document.getElementById('leadtray-delete');
+	var confirmed = null;
+	function ask(title, warning, href, action) {
+		dialog.querySelector('h2').textContent = title;
+		dialog.querySelector('p').textContent = warning;
+		dialog.querySelector('a').href = href;
+		confirmed = action;
+		dialog.showModal();
+	}
+	if (dialog) {
+		document.addEventListener('click', function (event) {
+			var link = event.target.closest('[data-leadtray-delete]');
+			if (!link) { return; }
+			event.preventDefault();
+			ask(link.dataset.leadtrayDelete, link.dataset.leadtrayWarning, link.href, null);
+		});
+		dialog.addEventListener('click', function (event) {
+			if (event.target === dialog || event.target.closest('button')) { dialog.close(); }
+			if (event.target.closest('a') && confirmed) {
+				event.preventDefault();
+				dialog.close();
+				confirmed();
+			}
+		});
+	}
+
+	/* Selecting leads shows how many, with the button that deletes them. */
+	var leads = document.getElementById('leadtray-leads');
+	if (leads && dialog) {
+		var bar = leads.querySelector('.leadtray-selection');
+		var count = bar.querySelector('strong');
+		var remove = bar.querySelector('[type="submit"]');
+		var all = leads.querySelector('[data-leadtray-all]');
+		var boxes = Array.from(leads.querySelectorAll('[name="leads[]"]'));
+		var chosen = function () { return boxes.filter(function (box) { return box.checked; }).length; };
+		var update = function () {
+			var number = chosen();
+			bar.hidden = number === 0;
+			/* Also keeps the Enter key from sending an empty selection. */
+			remove.disabled = number === 0;
+			count.textContent = count.dataset.leadtrayCount.replace('%s', number);
+			all.checked = number === boxes.length;
+			all.indeterminate = number > 0 && number < boxes.length;
+		};
+		leads.addEventListener('change', function (event) {
+			if (event.target === all) {
+				boxes.forEach(function (box) { box.checked = all.checked; });
+			}
+			update();
+		});
+		leads.addEventListener('reset', function () { setTimeout(update); });
+		window.addEventListener('pageshow', update);
+		remove.addEventListener('click', function (event) {
+			event.preventDefault();
+			var number = chosen();
+			var title = number === 1 ? remove.dataset.leadtrayOne : remove.dataset.leadtrayMany.replace('%s', number);
+			ask(title, remove.dataset.leadtrayWarning, '#', function () { leads.requestSubmit(remove); });
+		});
+		update();
+	}
 
 	var form = document.getElementById('leadtray-editor');
 	if (!form) { return; }

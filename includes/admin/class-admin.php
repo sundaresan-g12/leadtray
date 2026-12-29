@@ -27,6 +27,7 @@ final class Admin {
 	public static function register() {
 		add_action( 'admin_menu', array( self::class, 'menu' ) );
 		add_action( 'admin_init', array( self::class, 'settings' ) );
+		add_action( 'wp_ajax_' . Settings_Page::TEST_ACTION, array( Settings_Page::class, 'send_test' ) );
 	}
 
 	/**
@@ -50,9 +51,8 @@ final class Admin {
 					return;
 				}
 				wp_enqueue_style( 'leadtray-admin', LEADTRAY_URL . 'assets/css/admin.css', array(), asset_version( 'assets/css/admin.css' ) );
-				if ( $hook === $forms ) {
-					wp_enqueue_script( 'leadtray-admin-forms', LEADTRAY_URL . 'assets/js/admin-forms.js', array(), asset_version( 'assets/js/admin-forms.js' ), true );
-				}
+				$script = $hook === $settings ? 'admin-settings' : 'admin-forms';
+				wp_enqueue_script( 'leadtray-' . $script, LEADTRAY_URL . "assets/js/$script.js", array(), asset_version( "assets/js/$script.js" ), true );
 			}
 		);
 	}
@@ -94,6 +94,81 @@ final class Admin {
 	 */
 	public static function url( $page, array $args = array() ) {
 		return add_query_arg( array( 'page' => $page ) + $args, admin_url( 'admin.php' ) );
+	}
+
+	/**
+	 * Prints the plugin's header with links to its pages.
+	 *
+	 * @param string $current Slug of the page being shown.
+	 * @return void
+	 */
+	public static function header( $current ) {
+		$pages = array(
+			'leadtray'          => __( 'Leads', 'leadtray' ),
+			'leadtray-forms'    => __( 'Forms', 'leadtray' ),
+			'leadtray-settings' => __( 'Settings', 'leadtray' ),
+		);
+		?>
+		<div class="leadtray-header">
+			<div class="leadtray-header__brand"><span class="leadtray-header__mark"><?php self::icon( 'tray' ); ?></span>LeadTray</div>
+			<nav class="leadtray-header__nav" aria-label="LeadTray">
+				<?php foreach ( $pages as $page => $label ) : ?>
+					<a href="<?php echo esc_url( self::url( $page ) ); ?>"<?php echo $page === $current ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $label ); ?></a>
+				<?php endforeach; ?>
+			</nav>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Prints a decorative icon.
+	 *
+	 * @param string $name Name of the icon.
+	 * @return void
+	 */
+	public static function icon( $name ) {
+		$paths = array(
+			'tray'    => 'M4 13l3-8h10l3 8v6H4zM4 13h5l1.5 3h3l1.5-3h5',
+			'plus'    => 'M12 5v14M5 12h14',
+			'mail'    => 'M3 6h18v12H3zM3 7l9 6 9-6',
+			'back'    => 'M19 12H5M11 6l-6 6 6 6',
+			'check'   => 'M5 12l5 5 9-10',
+			'warning' => 'M12 4l9 16H3zM12 10v4M12 17v.5',
+			'copy'    => 'M11 9h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM5 15V6a2 2 0 0 1 2-2h8',
+		);
+		printf( '<svg class="leadtray-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="%s"/></svg>', esc_attr( $paths[ $name ] ) );
+	}
+
+	/**
+	 * Prints a button that copies a text. It follows the element with that text.
+	 *
+	 * @param string $text Text to copy.
+	 * @return void
+	 */
+	public static function copy_button( $text ) {
+		?>
+		<button type="button" class="leadtray-btn" data-leadtray-copy="<?php echo esc_attr( $text ); ?>" data-leadtray-copied="<?php esc_attr_e( 'Copied', 'leadtray' ); ?>"><?php self::icon( 'copy' ); ?><span aria-live="polite"><?php esc_html_e( 'Copy', 'leadtray' ); ?></span></button>
+		<?php
+	}
+
+	/**
+	 * Prints the box that asks before deleting. The script fills it in.
+	 *
+	 * @param string $cancel  Text of the button that keeps everything.
+	 * @param string $confirm Text of the button that deletes.
+	 * @return void
+	 */
+	public static function delete_dialog( $cancel, $confirm ) {
+		?>
+		<dialog class="leadtray-dialog" id="leadtray-delete" aria-labelledby="leadtray-delete-title">
+			<h2 id="leadtray-delete-title"></h2>
+			<p></p>
+			<div class="leadtray-dialog__actions">
+				<button type="button" class="leadtray-btn" autofocus><?php echo esc_html( $cancel ); ?></button>
+				<a class="leadtray-btn leadtray-btn--danger" href="#"><?php echo esc_html( $confirm ); ?></a>
+			</div>
+		</dialog>
+		<?php
 	}
 
 	/**

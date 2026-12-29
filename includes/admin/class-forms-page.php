@@ -105,12 +105,21 @@ final class Forms_Page {
 	 * @return void
 	 */
 	private static function render_list() {
-		$forms  = Forms::all();
-		$counts = Leads::counts();
+		$forms   = Forms::all();
+		$counts  = Leads::counts();
+		$add_url = Admin::url( 'leadtray-forms', array( 'action' => 'edit' ) );
+		Admin::header( 'leadtray-forms' );
 		?>
-		<div class="wrap">
-			<h1 class="wp-heading-inline"><?php esc_html_e( 'Forms', 'leadtray' ); ?></h1>
-			<a class="page-title-action" href="<?php echo esc_url( Admin::url( 'leadtray-forms', array( 'action' => 'edit' ) ) ); ?>"><?php esc_html_e( 'Add form', 'leadtray' ); ?></a>
+		<div class="wrap leadtray-page">
+			<div class="leadtray-title">
+				<div>
+					<h1><?php esc_html_e( 'Forms', 'leadtray' ); ?></h1>
+					<p><?php esc_html_e( 'Create a form, then place it on any page with its shortcode.', 'leadtray' ); ?></p>
+				</div>
+				<?php if ( $forms ) : ?>
+					<a class="leadtray-btn leadtray-btn--primary" href="<?php echo esc_url( $add_url ); ?>"><?php Admin::icon( 'plus' ); ?><?php esc_html_e( 'Add form', 'leadtray' ); ?></a>
+				<?php endif; ?>
+			</div>
 			<hr class="wp-header-end">
 			<?php
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only picks a fixed message.
@@ -118,55 +127,112 @@ final class Forms_Page {
 				Admin::notice( 'success', __( 'Form deleted. Its leads were kept.', 'leadtray' ) );
 			}
 			?>
-			<table class="wp-list-table widefat fixed striped">
-				<thead>
-					<tr>
-						<th scope="col"><?php esc_html_e( 'Form', 'leadtray' ); ?></th>
-						<th scope="col"><?php esc_html_e( 'Shortcode', 'leadtray' ); ?></th>
-						<th scope="col"><?php esc_html_e( 'Leads', 'leadtray' ); ?></th>
-						<th scope="col"><?php esc_html_e( 'Last changed', 'leadtray' ); ?></th>
-					</tr>
-				</thead>
-				<tbody>
-				<?php if ( ! $forms ) : ?>
-					<tr><td colspan="4"><?php esc_html_e( 'No forms yet. Add one to get its shortcode.', 'leadtray' ); ?></td></tr>
-				<?php endif; ?>
-				<?php
-				foreach ( $forms as $form ) :
-					$edit_url   = Admin::url(
-						'leadtray-forms',
-						array(
-							'action' => 'edit',
-							'form'   => $form['id'],
-						)
-					);
-					$delete_url = wp_nonce_url(
-						Admin::url(
-							'leadtray-forms',
-							array(
-								'action' => 'delete',
-								'form'   => $form['id'],
-							)
-						),
-						'leadtray_delete_form_' . $form['id']
-					);
-					?>
-					<tr>
-						<td>
-							<strong><a class="row-title" href="<?php echo esc_url( $edit_url ); ?>"><?php echo esc_html( $form['title'] ); ?></a></strong>
-							<div class="row-actions">
-								<span class="edit"><a href="<?php echo esc_url( $edit_url ); ?>"><?php esc_html_e( 'Edit', 'leadtray' ); ?></a> | </span>
-								<span class="delete"><a class="submitdelete" href="<?php echo esc_url( $delete_url ); ?>" onclick="return confirm(<?php echo esc_attr( wp_json_encode( __( 'Delete this form? Pages that use it will no longer show a form. Its leads are kept.', 'leadtray' ) ) ); ?>)"><?php esc_html_e( 'Delete', 'leadtray' ); ?></a></span>
-							</div>
-						</td>
-						<td><?php self::shortcode( $form ); ?></td>
-						<td><a href="<?php echo esc_url( Admin::url( 'leadtray', array( 'form_id' => $form['id'] ) ) ); ?>"><?php echo esc_html( number_format_i18n( $counts[ $form['id'] ]['total'] ?? 0 ) ); ?></a></td>
-						<td><?php echo esc_html( Admin::date( $form['updated_at'] ) ); ?></td>
-					</tr>
-				<?php endforeach; ?>
-				</tbody>
-			</table>
+
+			<?php if ( $forms ) : ?>
+				<?php // The roles keep this a table for screen readers when small screens show it as cards. ?>
+				<table class="leadtray-table leadtray-forms" role="table">
+					<thead role="rowgroup">
+						<tr role="row">
+							<th scope="col" role="columnheader"><?php esc_html_e( 'Form', 'leadtray' ); ?></th>
+							<th scope="col" role="columnheader"><?php esc_html_e( 'Shortcode', 'leadtray' ); ?></th>
+							<th scope="col" role="columnheader"><?php esc_html_e( 'Leads', 'leadtray' ); ?></th>
+							<th scope="col" role="columnheader"><?php esc_html_e( 'Last changed', 'leadtray' ); ?></th>
+							<th scope="col" role="columnheader"><?php esc_html_e( 'Actions', 'leadtray' ); ?></th>
+						</tr>
+					</thead>
+					<tbody role="rowgroup">
+						<?php
+						foreach ( $forms as $form ) {
+							self::render_row( $form, $counts[ $form['id'] ]['total'] ?? 0 );
+						}
+						?>
+					</tbody>
+				</table>
+				<?php Admin::delete_dialog( __( 'Keep form', 'leadtray' ), __( 'Delete form', 'leadtray' ) ); ?>
+			<?php else : ?>
+				<div class="leadtray-empty">
+					<span class="leadtray-empty__mark"><?php Admin::icon( 'tray' ); ?></span>
+					<h2><?php esc_html_e( 'No forms yet', 'leadtray' ); ?></h2>
+					<p><?php esc_html_e( 'Add your first form. It starts with a name field and an email field, and you can change both.', 'leadtray' ); ?></p>
+					<a class="leadtray-btn leadtray-btn--primary" href="<?php echo esc_url( $add_url ); ?>"><?php Admin::icon( 'plus' ); ?><?php esc_html_e( 'Add form', 'leadtray' ); ?></a>
+				</div>
+			<?php endif; ?>
+
+			<div class="leadtray-steps">
+				<h2><?php esc_html_e( 'Put a form on a page', 'leadtray' ); ?></h2>
+				<ol>
+					<li><div><strong><?php esc_html_e( 'Copy the shortcode', 'leadtray' ); ?></strong><span><?php esc_html_e( 'Use the Copy button next to the form.', 'leadtray' ); ?></span></div></li>
+					<li><div><strong><?php esc_html_e( 'Paste it on a page', 'leadtray' ); ?></strong><span><?php esc_html_e( 'Edit the page, add a Shortcode block and paste it in.', 'leadtray' ); ?></span></div></li>
+					<li><div><strong><?php esc_html_e( 'Update the page', 'leadtray' ); ?></strong><span><?php esc_html_e( 'The form appears there, and answers arrive in Leads.', 'leadtray' ); ?></span></div></li>
+				</ol>
+			</div>
 		</div>
+		<?php
+	}
+
+	/**
+	 * Prints one form in the list.
+	 *
+	 * @param array $form  Form.
+	 * @param int   $leads Number of saved leads.
+	 * @return void
+	 */
+	private static function render_row( array $form, $leads ) {
+		$edit_url   = Admin::url(
+			'leadtray-forms',
+			array(
+				'action' => 'edit',
+				'form'   => $form['id'],
+			)
+		);
+		$delete_url = wp_nonce_url(
+			Admin::url(
+				'leadtray-forms',
+				array(
+					'action' => 'delete',
+					'form'   => $form['id'],
+				)
+			),
+			'leadtray_delete_form_' . $form['id']
+		);
+		$fields     = count( Forms::fields( $form ) );
+		$changed    = strtotime( $form['updated_at'] . ' UTC' );
+		$code       = '[leadtray form="' . $form['form_key'] . '"]';
+		$warning    = __( 'Pages that use it will no longer show a form.', 'leadtray' );
+		if ( $leads ) {
+			/* translators: %s: number of leads. */
+			$warning .= ' ' . sprintf( _n( 'Its %s lead is kept.', 'Its %s leads are kept.', $leads, 'leadtray' ), number_format_i18n( $leads ) );
+		}
+		?>
+		<tr role="row">
+			<th scope="row" role="rowheader" class="leadtray-forms__name">
+				<a href="<?php echo esc_url( $edit_url ); ?>"><?php echo esc_html( $form['title'] ); ?></a>
+				<?php /* translators: %s: number of fields. */ ?>
+				<small><?php echo esc_html( sprintf( _n( '%s field', '%s fields', $fields, 'leadtray' ), number_format_i18n( $fields ) ) ); ?></small>
+			</th>
+			<td role="cell" class="leadtray-forms__code">
+				<div>
+					<code><?php echo esc_html( $code ); ?></code>
+					<?php Admin::copy_button( $code ); ?>
+				</div>
+			</td>
+			<td role="cell" class="leadtray-forms__leads">
+				<a href="<?php echo esc_url( Admin::url( 'leadtray', array( 'form_id' => $form['id'] ) ) ); ?>"><b><?php echo esc_html( number_format_i18n( $leads ) ); ?></b> <span class="leadtray-small-only"><?php echo esc_html( _n( 'lead', 'leads', $leads, 'leadtray' ) ); ?></span></a>
+			</td>
+			<td role="cell" class="leadtray-forms__date">
+				<span class="leadtray-small-only"><?php esc_html_e( 'Last changed', 'leadtray' ); ?></span>
+				<?php echo esc_html( wp_date( get_option( 'date_format' ), $changed ) ); ?>
+				<small><?php echo esc_html( wp_date( get_option( 'time_format' ), $changed ) ); ?></small>
+			</td>
+			<td role="cell" class="leadtray-forms__actions">
+				<div>
+					<?php /* translators: %s: form name. */ ?>
+					<a class="leadtray-btn" href="<?php echo esc_url( $edit_url ); ?>" aria-label="<?php echo esc_attr( sprintf( __( 'Edit %s', 'leadtray' ), $form['title'] ) ); ?>"><?php esc_html_e( 'Edit', 'leadtray' ); ?></a>
+					<?php /* translators: %s: form name. */ ?>
+					<a class="leadtray-btn leadtray-btn--delete" href="<?php echo esc_url( $delete_url ); ?>" aria-label="<?php echo esc_attr( sprintf( __( 'Delete %s', 'leadtray' ), $form['title'] ) ); ?>" data-leadtray-delete="<?php echo esc_attr( sprintf( /* translators: %s: form name. */ __( 'Delete %s?', 'leadtray' ), $form['title'] ) ); ?>" data-leadtray-warning="<?php echo esc_attr( $warning ); ?>"><?php esc_html_e( 'Delete', 'leadtray' ); ?></a>
+				</div>
+			</td>
+		</tr>
 		<?php
 	}
 
