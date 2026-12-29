@@ -1,0 +1,14 @@
+# System and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Backups, logs and exports
+*.bak
+*.log
+*.sql
+*.zip
+
+# Local settings
+.env

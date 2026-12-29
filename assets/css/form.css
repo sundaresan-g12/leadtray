@@ -1,0 +1,23 @@
+/* LeadTray forms. The first part applies to every form and stays out of the
+   theme's way; the second only to forms that use the built-in look. */
+.leadtray-form [hidden] { display: none !important; }
+.leadtray-sr-only { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+.leadtray-message { grid-column: 1 / -1; margin: 0; }
+.leadtray-message--error,
+.leadtray-field-error { color: var(--leadtray-error, #b42318); font-size: 14px; line-height: 1.4; }
+.leadtray-form [aria-invalid="true"] { border-color: var(--leadtray-error, #b42318); }
+.leadtray-button:disabled { cursor: default; }
+.leadtray-loader { display: inline-block; box-sizing: border-box; width: 1.1em; height: 1.1em; margin-inline-end: .5em; border: 2px solid currentColor; border-inline-end-color: transparent; border-radius: 50%; vertical-align: -.2em; animation: leadtray-spin .8s linear infinite; }
+@keyframes leadtray-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .leadtray-loader { animation-duration: 3s; } }
+
+.leadtray-form--styled { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px; max-width: 720px; }
+.leadtray-form--styled .leadtray-field { display: flex; flex-direction: column; gap: 6px; }
+.leadtray-form--styled .leadtray-field--full,
+.leadtray-form--styled .leadtray-button { grid-column: 1 / -1; }
+.leadtray-form--styled .leadtray-field input,
+.leadtray-form--styled .leadtray-field select,
+.leadtray-form--styled .leadtray-field textarea { box-sizing: border-box; width: 100%; min-width: 0; min-height: 46px; padding: 10px 12px; border: 1px solid #8c8f94; border-radius: 6px; background: #fff; color: #1d2327; font: inherit; }
+.leadtray-form--styled .leadtray-button { min-height: 48px; padding: 10px 20px; border: 0; border-radius: 6px; background: #1d2327; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.leadtray-form--styled .leadtray-button:hover { background: #3c434a; }
+.leadtray-form--styled .leadtray-message--success { padding: 12px 14px; border-radius: 6px; background: #edfaef; color: #14532d; }
