@@ -12,7 +12,8 @@ Build forms, place them with a shortcode and save every lead on your website, in
 1. LeadTray > Forms > Add form. Add fields and save.
 2. Paste the form's shortcode on a page: [leadtray form="contact"]
 3. LeadTray > Settings: enter the address that receives new leads.
-4. Optional: a dropdown can open a page after sending. In the field, write one line per option: Option => /page/
+4. Optional: a dropdown can open a page after sending. In the field, tick "Open a different page for each option after sending" and write the page beside each option, such as /page/
+   With "Where the message appears" set to "In place of the form", the form is hidden after sending and an animated check mark and your thank-you message are shown. CSS variable --leadtray-success sets its color.
 5. Leads appear in LeadTray > Leads.
 
 6. Optional: LeadTray > Settings > Where leads are saved: add new leads to a Google Sheet. The steps are on that screen.
@@ -34,6 +35,7 @@ Leads are readable only on the admin pages, by users who can manage options. Del
 == For developers ==
 
 * Action leadtray_lead_saved ( int $lead_id, array $form ): after a lead is saved.
+* Filter leadtray_email_brand ( array $brand ): name, color, logo (PNG or JPG address) and logo_width of the emails.
 * Filter leadtray_client_ip ( string $ip ): the visitor's address for rate limiting. Needed when the site is behind a proxy that hides visitor addresses; otherwise all visitors share one limit.
 
 == Changelog ==

@@ -9,6 +9,7 @@
 		var failure = form.querySelector('[role="alert"]');
 		var label = button.textContent;
 		var state = 'ready';
+		var leaving = 0;
 
 		/* Some browsers remember a disabled button after a reload. */
 		button.disabled = false;
@@ -90,9 +91,32 @@
 			showErrors(errors || {});
 		}
 
+		/* The thank-you panel takes the place of the form, at the same height,
+		   so the page below does not jump. */
+		function showThanks(message, redirect) {
+			var next = success.querySelector('.leadtray-thanks__next');
+			form.style.minHeight = form.offsetHeight + 'px';
+			form.classList.add('leadtray-form--sent');
+			success.querySelector('.leadtray-thanks__text').textContent = message;
+			next.hidden = !redirect;
+			if (redirect) {
+				next.querySelector('a').href = redirect;
+				leaving = setTimeout(function () { window.location.assign(redirect); }, 3000);
+			}
+			success.hidden = false;
+			form.reset();
+			success.focus({ preventScroll: true });
+			var box = success.getBoundingClientRect();
+			if (box.top < 0 || box.bottom > window.innerHeight) { success.scrollIntoView({ block: 'center' }); }
+		}
+
 		function finish(message, redirect) {
 			state = 'sent';
 			setBusy(false);
+			if (config.display === 'replace') {
+				showThanks(message, redirect);
+				return;
+			}
 			success.textContent = message;
 			success.hidden = false;
 			if (redirect) {
@@ -112,6 +136,9 @@
 		window.addEventListener('pageshow', function (event) {
 			if (event.persisted && state === 'sent') {
 				state = 'ready';
+				clearTimeout(leaving);
+				form.classList.remove('leadtray-form--sent');
+				form.style.minHeight = '';
 				success.hidden = true;
 				setBusy(false);
 			}

@@ -11,6 +11,27 @@
 @keyframes leadtray-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .leadtray-loader { animation-duration: 3s; } }
 
+/* Thank-you panel in place of the form. */
+form.leadtray-form.leadtray-form--sent { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; }
+.leadtray-form--sent > :not(.leadtray-thanks) { display: none !important; }
+.leadtray-thanks { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 24px 0; text-align: center; outline: 0; }
+.leadtray-thanks p { margin: 0; }
+.leadtray-thanks__title { font-size: 28px; font-weight: 700; line-height: 1.2; }
+.leadtray-thanks__text { max-width: 40ch; line-height: 1.55; }
+.leadtray-thanks .leadtray-thanks__next { width: 180px; margin-top: 12px; font-size: 14px; }
+.leadtray-thanks__next a { color: inherit; }
+.leadtray-thanks__bar { display: block; height: 4px; margin-bottom: 10px; border-radius: 4px; background: var(--leadtray-success, #15803d); transform-origin: left; animation: leadtray-bar 3s linear both; }
+.leadtray-check { width: 84px; height: 84px; margin-bottom: 8px; fill: none; stroke: var(--leadtray-success, #15803d); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; animation: leadtray-pop .35s .75s ease-out; }
+.leadtray-check circle { stroke-dasharray: 208; transform: rotate(-90deg); transform-origin: center; animation: leadtray-draw-circle .55s ease-out both; }
+.leadtray-check path { stroke-dasharray: 42; animation: leadtray-draw-check .35s .45s ease-out both; }
+.leadtray-thanks > p { animation: leadtray-rise .4s .6s ease-out both; }
+@keyframes leadtray-draw-circle { from { stroke-dashoffset: 208; } to { stroke-dashoffset: 0; } }
+@keyframes leadtray-draw-check { from { stroke-dashoffset: 42; opacity: 0; } 1% { opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
+@keyframes leadtray-pop { 50% { transform: scale(1.1); } }
+@keyframes leadtray-rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes leadtray-bar { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .leadtray-check, .leadtray-check circle, .leadtray-check path, .leadtray-thanks > p, .leadtray-thanks__bar { animation: none; } }
+
 .leadtray-form--styled { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px; max-width: 720px; }
 .leadtray-form--styled .leadtray-field { display: flex; flex-direction: column; gap: 6px; }
 .leadtray-form--styled .leadtray-field--full,

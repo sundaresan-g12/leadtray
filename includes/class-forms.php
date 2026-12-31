@@ -38,6 +38,7 @@ final class Forms {
 	public static function default_settings() {
 		return array(
 			'submit_label'    => __( 'Send', 'leadtray' ),
+			'success_title'   => __( 'Thank you!', 'leadtray' ),
 			'success_message' => __( 'Thank you. We have received your message.', 'leadtray' ),
 			'success_display' => 'message',
 			'built_in_styles' => true,
@@ -258,7 +259,7 @@ final class Forms {
 					);
 				}
 			}
-			// The editor sends the pages to open as a separate list.
+			// Editor pages opened before an update still send the pages to open as a separate list.
 			foreach ( isset( $raw['redirects'] ) && is_array( $raw['redirects'] ) ? $raw['redirects'] : array() as $redirect ) {
 				$name  = self::text( $redirect, 'option' );
 				$url   = self::clean_url( self::text( $redirect, 'url' ) );
@@ -310,10 +311,12 @@ final class Forms {
 	public static function sanitize_settings( $raw ) {
 		$raw      = is_array( $raw ) ? $raw : array();
 		$defaults = self::default_settings();
+		$display  = self::text( $raw, 'success_display' );
 		$clean    = array(
 			'submit_label'    => self::text( $raw, 'submit_label' ),
+			'success_title'   => self::text( $raw, 'success_title' ),
 			'success_message' => self::text( $raw, 'success_message' ),
-			'success_display' => 'button' === self::text( $raw, 'success_display' ) ? 'button' : 'message',
+			'success_display' => in_array( $display, array( 'button', 'replace' ), true ) ? $display : 'message',
 			'built_in_styles' => ! empty( $raw['built_in_styles'] ),
 			'html_id'         => sanitize_html_class( self::text( $raw, 'html_id' ) ),
 		);

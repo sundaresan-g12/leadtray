@@ -237,22 +237,6 @@ final class Forms_Page {
 	}
 
 	/**
-	 * Prints a form's shortcode with a copy button.
-	 *
-	 * @param array $form Form.
-	 * @return void
-	 */
-	private static function shortcode( array $form ) {
-		$code = '[leadtray form="' . $form['form_key'] . '"]';
-		printf(
-			'<code class="leadtray-code">%1$s</code> <button type="button" class="button button-small" data-leadtray-copy="%2$s">%3$s</button>',
-			esc_html( $code ),
-			esc_attr( $code ),
-			esc_html__( 'Copy', 'leadtray' )
-		);
-	}
-
-	/**
 	 * Prints the editor.
 	 *
 	 * @param int $id Form ID, or 0 for a new form.
@@ -261,7 +245,17 @@ final class Forms_Page {
 	private static function render_editor( $id ) {
 		$form = $id ? Forms::find( $id ) : null;
 		if ( $id && ! $form ) {
-			echo '<div class="wrap"><h1>' . esc_html__( 'Form', 'leadtray' ) . '</h1><p>' . esc_html__( 'This form does not exist.', 'leadtray' ) . '</p></div>';
+			Admin::header( 'leadtray-forms' );
+			?>
+			<div class="wrap leadtray-page">
+				<div class="leadtray-empty">
+					<span class="leadtray-empty__mark"><?php Admin::icon( 'tray' ); ?></span>
+					<h1><?php esc_html_e( 'Form not found', 'leadtray' ); ?></h1>
+					<p><?php esc_html_e( 'It may have been deleted.', 'leadtray' ); ?></p>
+					<a class="leadtray-btn leadtray-btn--primary" href="<?php echo esc_url( Admin::url( 'leadtray-forms' ) ); ?>"><?php esc_html_e( 'All forms', 'leadtray' ); ?></a>
+				</div>
+			</div>
+			<?php
 			return;
 		}
 
@@ -297,31 +291,48 @@ final class Forms_Page {
 				'width'         => __( 'Width', 'leadtray' ),
 				'half'          => __( 'Half', 'leadtray' ),
 				'full'          => __( 'Full', 'leadtray' ),
+				'halfWidth'     => __( 'Half width', 'leadtray' ),
+				'fullWidth'     => __( 'Full width', 'leadtray' ),
 				'required'      => __( 'Required', 'leadtray' ),
-				'placeholder'   => __( 'Example text', 'leadtray' ),
-				'firstOption'   => __( 'Empty first option, such as "Please select"', 'leadtray' ),
+				'more'          => __( 'More settings', 'leadtray' ),
+				'example'       => __( 'Example text', 'leadtray' ),
+				'exampleHelp'   => __( 'Shown in grey until the visitor types.', 'leadtray' ),
+				'first'         => __( 'Empty first choice', 'leadtray' ),
+				'firstHelp'     => __( 'Such as "Please select". Without it, the first option is already chosen.', 'leadtray' ),
 				'default'       => __( 'Filled in at the start', 'leadtray' ),
 				'defaultOption' => __( 'Option chosen at the start', 'leadtray' ),
-				'options'       => __( 'Options, one per line', 'leadtray' ),
-				'optionsHelp'   => __( 'To save a different value, write value|label.', 'leadtray' ),
-				'redirects'     => __( 'Page to open after sending, one per line (optional)', 'leadtray' ),
-				'redirectsHelp' => __( 'Write the option, then => and the page: Option => /page/', 'leadtray' ),
+				'options'       => __( 'Options', 'leadtray' ),
+				'pages'         => __( 'Open a different page for each option after sending', 'leadtray' ),
+				'optionsValue'  => __( 'To save a different value for an option, write value|label as its name.', 'leadtray' ),
+				/* translators: %s: number of the option. */
+				'option'        => __( 'Option %s', 'leadtray' ),
+				/* translators: %s: number of the option. */
+				'page'          => __( 'Page to open for option %s', 'leadtray' ),
+				'pageExample'   => __( 'Page to open (optional)', 'leadtray' ),
+				/* translators: %s: number of the option. */
+				'removeOption'  => __( 'Remove option %s', 'leadtray' ),
+				'addOption'     => __( 'Add option', 'leadtray' ),
 				'key'           => __( 'Key', 'leadtray' ),
-				'keyAuto'       => __( 'Made from the label', 'leadtray' ),
-				'htmlId'        => __( 'HTML id (advanced)', 'leadtray' ),
+				'keyHelp'       => __( 'Names the answer in saved leads. Leave it empty to make it from the label. If you change it later, earlier leads keep the old key.', 'leadtray' ),
+				'htmlId'        => __( 'HTML id', 'leadtray' ),
+				'htmlIdHelp'    => __( 'Only for your theme\'s styles and scripts.', 'leadtray' ),
 				'up'            => __( 'Move up', 'leadtray' ),
 				'down'          => __( 'Move down', 'leadtray' ),
 				'remove'        => __( 'Remove', 'leadtray' ),
 				'newField'      => __( 'New field', 'leadtray' ),
-				'copied'        => __( 'Copied', 'leadtray' ),
+				'unsaved'       => __( 'You have unsaved changes', 'leadtray' ),
 			),
 		);
 
 		$action = Admin::url( 'leadtray-forms', array( 'action' => 'edit' ) + ( $id ? array( 'form' => $id ) : array() ) );
+		Admin::header( 'leadtray-forms' );
 		?>
-		<div class="wrap">
-			<h1><?php echo $id ? esc_html__( 'Edit form', 'leadtray' ) : esc_html__( 'Add form', 'leadtray' ); ?></h1>
-			<p><a href="<?php echo esc_url( Admin::url( 'leadtray-forms' ) ); ?>">&larr; <?php esc_html_e( 'All forms', 'leadtray' ); ?></a></p>
+		<div class="wrap leadtray-page">
+			<a class="leadtray-back" href="<?php echo esc_url( Admin::url( 'leadtray-forms' ) ); ?>"><?php Admin::icon( 'back' ); ?><?php esc_html_e( 'All forms', 'leadtray' ); ?></a>
+			<div class="leadtray-title">
+				<h1><?php echo $id ? esc_html__( 'Edit form', 'leadtray' ) : esc_html__( 'Add form', 'leadtray' ); ?></h1>
+			</div>
+			<hr class="wp-header-end">
 			<?php
 			if ( '' !== self::$error ) {
 				Admin::notice( 'error', self::$error );
@@ -335,70 +346,95 @@ final class Forms_Page {
 				<?php wp_nonce_field( 'leadtray_save_form_' . $id ); ?>
 				<input type="hidden" name="leadtray_definition" value="">
 
-				<table class="form-table" role="presentation">
-					<tr>
-						<th scope="row"><label for="leadtray-title"><?php esc_html_e( 'Form name', 'leadtray' ); ?></label></th>
-						<td>
-							<input type="text" class="regular-text" id="leadtray-title" name="leadtray_title" value="<?php echo esc_attr( $title ); ?>" maxlength="200" required>
-							<p class="description"><?php esc_html_e( 'Visitors do not see this name.', 'leadtray' ); ?></p>
-						</td>
-					</tr>
-					<?php if ( $form ) : ?>
-					<tr>
-						<th scope="row"><?php esc_html_e( 'Shortcode', 'leadtray' ); ?></th>
-						<td>
-							<?php self::shortcode( $form ); ?>
-							<p class="description"><?php esc_html_e( 'Paste this on the page where the form should appear.', 'leadtray' ); ?></p>
-						</td>
-					</tr>
-					<?php endif; ?>
-				</table>
+				<div class="leadtray-settings leadtray-editor">
+					<section class="leadtray-settings__row">
+						<div class="leadtray-settings__intro">
+							<h2><?php esc_html_e( 'Name and shortcode', 'leadtray' ); ?></h2>
+							<p><?php esc_html_e( 'Visitors do not see the name. Paste the shortcode on the page where the form should appear.', 'leadtray' ); ?></p>
+						</div>
+						<div class="leadtray-settings__box leadtray-grid">
+							<div class="leadtray-setting">
+								<label for="leadtray-title"><?php esc_html_e( 'Form name', 'leadtray' ); ?></label>
+								<input type="text" id="leadtray-title" name="leadtray_title" value="<?php echo esc_attr( $title ); ?>" maxlength="200" required>
+							</div>
+							<div class="leadtray-setting">
+								<span class="leadtray-setting__name"><?php esc_html_e( 'Shortcode', 'leadtray' ); ?></span>
+								<?php if ( $form ) : ?>
+									<?php $code = '[leadtray form="' . $form['form_key'] . '"]'; ?>
+									<div class="leadtray-shortcode"><code><?php echo esc_html( $code ); ?></code><?php Admin::copy_button( $code ); ?></div>
+								<?php else : ?>
+									<p class="leadtray-shortcode"><?php esc_html_e( 'You get it when you save the form.', 'leadtray' ); ?></p>
+								<?php endif; ?>
+							</div>
+						</div>
+					</section>
 
-				<h2><?php esc_html_e( 'Fields', 'leadtray' ); ?></h2>
-				<p class="description leadtray-intro"><?php esc_html_e( 'The key names the answer in saved leads. Leave it empty and it is made from the label when you save. If you change it later, earlier leads keep the old key. The HTML id is separate: it is only for your theme\'s styles and scripts.', 'leadtray' ); ?></p>
-				<div id="leadtray-fields"></div>
-				<p><button type="button" class="button" id="leadtray-add"><?php esc_html_e( 'Add field', 'leadtray' ); ?></button></p>
+					<section class="leadtray-settings__row">
+						<div class="leadtray-settings__intro">
+							<h2><?php esc_html_e( 'Fields', 'leadtray' ); ?></h2>
+							<p><?php esc_html_e( 'Click a field to change it.', 'leadtray' ); ?></p>
+						</div>
+						<div class="leadtray-settings__box leadtray-fields">
+							<div id="leadtray-fields"></div>
+							<button type="button" class="leadtray-btn" id="leadtray-add"><?php Admin::icon( 'plus' ); ?><?php esc_html_e( 'Add field', 'leadtray' ); ?></button>
+						</div>
+					</section>
 
-				<h2><?php esc_html_e( 'Button and thank-you message', 'leadtray' ); ?></h2>
-				<table class="form-table" role="presentation">
-					<?php
-					self::text_row( 'submit_label', __( 'Button text', 'leadtray' ), $settings );
-					self::text_row( 'success_message', __( 'Thank-you message', 'leadtray' ), $settings );
-					?>
-					<tr>
-						<th scope="row"><label for="leadtray-success_display"><?php esc_html_e( 'Show the message', 'leadtray' ); ?></label></th>
-						<td>
-							<select id="leadtray-success_display" name="leadtray_settings[success_display]">
-								<option value="message"<?php selected( $settings['success_display'], 'message' ); ?>><?php esc_html_e( 'Below the form', 'leadtray' ); ?></option>
-								<option value="button"<?php selected( $settings['success_display'], 'button' ); ?>><?php esc_html_e( 'On the button', 'leadtray' ); ?></option>
-							</select>
-						</td>
-					</tr>
-				</table>
+					<section class="leadtray-settings__row">
+						<div class="leadtray-settings__intro">
+							<h2><?php esc_html_e( 'Button and thank-you', 'leadtray' ); ?></h2>
+							<p><?php esc_html_e( 'What visitors click, and what they see after sending.', 'leadtray' ); ?></p>
+						</div>
+						<div class="leadtray-settings__box leadtray-grid leadtray-thanks">
+							<?php self::text_setting( 'submit_label', __( 'Button text', 'leadtray' ), $settings ); ?>
+							<div class="leadtray-setting">
+								<label for="leadtray-success_display"><?php esc_html_e( 'Where the message appears', 'leadtray' ); ?></label>
+								<select id="leadtray-success_display" name="leadtray_settings[success_display]">
+									<option value="message"<?php selected( $settings['success_display'], 'message' ); ?>><?php esc_html_e( 'Below the form', 'leadtray' ); ?></option>
+									<option value="button"<?php selected( $settings['success_display'], 'button' ); ?>><?php esc_html_e( 'On the button', 'leadtray' ); ?></option>
+									<option value="replace"<?php selected( $settings['success_display'], 'replace' ); ?>><?php esc_html_e( 'In place of the form', 'leadtray' ); ?></option>
+								</select>
+							</div>
+							<?php
+							self::text_setting( 'success_title', __( 'Thank-you heading', 'leadtray' ), $settings, 'leadtray-setting--wide leadtray-thanks__heading' );
+							self::text_setting( 'success_message', __( 'Thank-you message', 'leadtray' ), $settings, 'leadtray-setting--wide' );
+							?>
+						</div>
+					</section>
 
-				<h2><?php esc_html_e( 'Design', 'leadtray' ); ?></h2>
-				<p>
-					<label>
-						<input type="checkbox" name="leadtray_settings[built_in_styles]" value="1" <?php checked( $settings['built_in_styles'] ); ?>>
-						<?php esc_html_e( 'Use the built-in look. Untick it when your theme styles the form.', 'leadtray' ); ?>
-					</label>
-				</p>
-				<details class="leadtray-advanced">
-					<summary><?php esc_html_e( 'CSS classes from your theme (advanced)', 'leadtray' ); ?></summary>
-					<table class="form-table" role="presentation">
-						<?php
-						self::text_row( 'html_id', __( 'Form HTML id', 'leadtray' ), $settings );
-						self::text_row( 'form_class', __( 'Form', 'leadtray' ), $settings );
-						self::text_row( 'field_class', __( 'Every field', 'leadtray' ), $settings );
-						self::text_row( 'full_class', __( 'Full-width fields', 'leadtray' ), $settings );
-						self::text_row( 'button_class', __( 'Button', 'leadtray' ), $settings );
-						self::text_row( 'success_class', __( 'Thank-you message', 'leadtray' ), $settings );
-						self::text_row( 'error_class', __( 'Error message', 'leadtray' ), $settings );
-						?>
-					</table>
-				</details>
+					<section class="leadtray-settings__row">
+						<div class="leadtray-settings__intro">
+							<h2><?php esc_html_e( 'Design', 'leadtray' ); ?></h2>
+							<p><?php esc_html_e( 'How the form looks on your site.', 'leadtray' ); ?></p>
+						</div>
+						<div class="leadtray-settings__box">
+							<label class="leadtray-check">
+								<input type="checkbox" name="leadtray_settings[built_in_styles]" value="1" aria-describedby="leadtray-look-help" <?php checked( $settings['built_in_styles'] ); ?>>
+								<?php esc_html_e( 'Use LeadTray\'s own look', 'leadtray' ); ?>
+							</label>
+							<p class="leadtray-check__help" id="leadtray-look-help"><?php esc_html_e( 'Leave this off when your theme styles the form.', 'leadtray' ); ?></p>
+							<details class="leadtray-more leadtray-more--line">
+								<summary><?php esc_html_e( 'CSS classes from your theme (advanced)', 'leadtray' ); ?></summary>
+								<div class="leadtray-grid">
+									<?php
+									self::text_setting( 'html_id', __( 'Form HTML id', 'leadtray' ), $settings );
+									self::text_setting( 'form_class', __( 'Form', 'leadtray' ), $settings );
+									self::text_setting( 'field_class', __( 'Every field', 'leadtray' ), $settings );
+									self::text_setting( 'full_class', __( 'Full-width fields', 'leadtray' ), $settings );
+									self::text_setting( 'button_class', __( 'Button', 'leadtray' ), $settings );
+									self::text_setting( 'success_class', __( 'Thank-you message', 'leadtray' ), $settings );
+									self::text_setting( 'error_class', __( 'Error message', 'leadtray' ), $settings );
+									?>
+								</div>
+							</details>
+						</div>
+					</section>
+				</div>
 
-				<?php submit_button( __( 'Save form', 'leadtray' ) ); ?>
+				<div class="leadtray-save">
+					<span role="status" id="leadtray-unsaved"></span>
+					<button type="submit" class="leadtray-btn leadtray-btn--primary"><?php esc_html_e( 'Save form', 'leadtray' ); ?></button>
+				</div>
 			</form>
 			<script type="application/json" id="leadtray-editor-data"><?php echo wp_json_encode( $editor, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON with < > & encoded. ?></script>
 		</div>
@@ -406,16 +442,18 @@ final class Forms_Page {
 	}
 
 	/**
-	 * Prints a text setting as a table row.
+	 * Prints a text setting.
 	 *
-	 * @param string $name     Setting.
-	 * @param string $label    Label.
-	 * @param array  $settings Current values.
+	 * @param string $name      Setting.
+	 * @param string $label     Label.
+	 * @param array  $settings  Current values.
+	 * @param string $css_class Extra CSS classes.
 	 * @return void
 	 */
-	private static function text_row( $name, $label, array $settings ) {
+	private static function text_setting( $name, $label, array $settings, $css_class = '' ) {
 		printf(
-			'<tr><th scope="row"><label for="leadtray-%1$s">%2$s</label></th><td><input type="text" class="regular-text" id="leadtray-%1$s" name="leadtray_settings[%1$s]" value="%3$s"></td></tr>',
+			'<div class="%1$s"><label for="leadtray-%2$s">%3$s</label><input type="text" id="leadtray-%2$s" name="leadtray_settings[%2$s]" value="%4$s"></div>',
+			esc_attr( trim( 'leadtray-setting ' . $css_class ) ),
 			esc_attr( $name ),
 			esc_html( $label ),
 			esc_attr( $settings[ $name ] )

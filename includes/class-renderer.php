@@ -116,9 +116,15 @@ final class Renderer {
 			'offline' => __( 'The form could not be sent. Check your connection and try again.', 'leadtray' ),
 		);
 
+		// Outcome of a submission sent without JavaScript.
+		$status     = 1 === $copy ? self::returned_status( $id ) : '';
+		$is_sent    = 'sent' === $status;
+		$on_button  = 'button' === $settings['success_display'];
+		$is_replace = 'replace' === $settings['success_display'];
+
 		$html = sprintf(
 			'<form class="%s" id="%s" action="%s" method="post" data-leadtray="%s">',
-			esc_attr( self::classes( 'leadtray-form', $settings['built_in_styles'] ? 'leadtray-form--styled' : '', $settings['form_class'] ) ),
+			esc_attr( self::classes( 'leadtray-form', $is_sent && $is_replace ? 'leadtray-form--sent' : '', $settings['built_in_styles'] ? 'leadtray-form--styled' : '', $settings['form_class'] ) ),
 			esc_attr( $html_id ),
 			esc_url( admin_url( 'admin-post.php', 'relative' ) ),
 			esc_attr( wp_json_encode( $config ) )
@@ -151,22 +157,21 @@ final class Renderer {
 			$html .= sprintf( '<input type="hidden" name="%s" value="%s">', esc_attr( $name ), esc_attr( $value ) );
 		}
 
-		// Outcome of a submission sent without JavaScript.
-		$status    = 1 === $copy ? self::returned_status( $id ) : '';
-		$is_sent   = 'sent' === $status;
-		$on_button = 'button' === $settings['success_display'];
-
 		$html .= sprintf(
 			'<button class="%s" type="submit">%s</button>',
 			esc_attr( self::classes( 'leadtray-button', $settings['button_class'] ) ),
 			esc_html( $is_sent && $on_button ? $settings['success_message'] : $settings['submit_label'] )
 		);
-		$html .= sprintf(
-			'<p class="%s" role="status"%s>%s</p>',
-			esc_attr( self::classes( 'leadtray-message', $on_button ? 'leadtray-sr-only' : 'leadtray-message--success', $on_button ? '' : $settings['success_class'] ) ),
-			$is_sent ? '' : ' hidden',
-			$is_sent ? esc_html( $settings['success_message'] ) : ''
-		);
+		if ( $is_replace ) {
+			$html .= self::thanks( $settings, $is_sent );
+		} else {
+			$html .= sprintf(
+				'<p class="%s" role="status"%s>%s</p>',
+				esc_attr( self::classes( 'leadtray-message', $on_button ? 'leadtray-sr-only' : 'leadtray-message--success', $on_button ? '' : $settings['success_class'] ) ),
+				$is_sent ? '' : ' hidden',
+				$is_sent ? esc_html( $settings['success_message'] ) : ''
+			);
+		}
 		$html .= sprintf(
 			'<p class="%s" role="alert"%s>%s</p>',
 			esc_attr( self::classes( 'leadtray-message', 'leadtray-message--error', $settings['error_class'] ) ),
@@ -175,6 +180,28 @@ final class Renderer {
 		);
 
 		return $html . '</form>';
+	}
+
+	/**
+	 * Thank-you panel that takes the place of the form.
+	 *
+	 * @param array $settings Form settings.
+	 * @param bool  $is_sent  Whether to show it already.
+	 * @return string Escaped HTML.
+	 */
+	private static function thanks( array $settings, $is_sent ) {
+		return sprintf(
+			'<div class="%s" role="status" tabindex="-1"%s>'
+			. '<svg class="leadtray-check" viewBox="0 0 72 72" aria-hidden="true" focusable="false"><circle cx="36" cy="36" r="33"/><path d="M22 37.5l9.5 9.5L51 27"/></svg>'
+			. '%s<p class="leadtray-thanks__text">%s</p>'
+			. '<p class="leadtray-thanks__next" hidden><span class="leadtray-thanks__bar" aria-hidden="true"></span><a href="#">%s</a></p>'
+			. '</div>',
+			esc_attr( self::classes( 'leadtray-thanks', $settings['success_class'] ) ),
+			$is_sent ? '' : ' hidden',
+			'' !== $settings['success_title'] ? '<p class="leadtray-thanks__title">' . esc_html( $settings['success_title'] ) . '</p>' : '',
+			esc_html( $settings['success_message'] ),
+			esc_html__( 'Opening the next page…', 'leadtray' )
+		);
 	}
 
 	/**
